@@ -1,0 +1,5 @@
+*.bak
+*.old-backup
+index-stage1-backup.html
+purewalk-check.js
+.DS_Store

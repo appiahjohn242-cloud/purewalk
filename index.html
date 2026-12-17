@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050505">
+<title>PureWalk 2.0</title>
+<style>
+:root{
+--bg:#050505;--card:#121214;--card2:#1b1b1f;
+--white:#fff;--muted:#929298;--border:#29292e;
+--red:#f20d20;--yellow:#ffc400;--blue:#168bff;
+--green:#08b878;--purple:#8655f5;--orange:#ff8619;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--white);font-family:system-ui,Arial,sans-serif;padding-bottom:90px}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;color:inherit}
+header{max-width:760px;margin:auto;padding:22px 19px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:850;letter-spacing:-1px}
+.logo span,.yellow{color:var(--yellow)}
+.avatar{width:42px;height:42px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;border-radius:12px;background:none;box-shadow:0 4px 12px rgba(255,196,0,0.22)}
+main{max-width:760px;margin:auto;padding:0 17px}
+.page{display:none}.page.active{display:block}
+.heading{margin:13px 0 22px}
+.heading small{color:var(--muted);font-size:11px;letter-spacing:1px}
+.heading h1{font-size:27px;margin:6px 0;letter-spacing:-1px}
+.heading p{color:var(--muted);font-size:13px}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:23px 0 13px}
+.section-head h2{font-size:18px}
+.section-head button{background:none;border:0;color:var(--yellow);font-size:12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:17px;margin-bottom:12px}
+.streak{background:linear-gradient(110deg,#251407,#17110d);border-color:#59370e;display:flex;justify-content:space-between;align-items:center}
+.streak small{color:#d5ac6b;font-size:11px}
+.streak h2{font-size:26px;margin:6px 0}
+.streak .flame{font-size:35px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:15px 0}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:13px 10px}
+.stat .symbol{font-size:19px}.stat h2{font-size:22px;margin:7px 0 2px}.stat p{font-size:10px;color:var(--muted)}
+.progress-top{display:flex;justify-content:space-between;font-size:12px}
+.progress-top strong{color:var(--green)}
+.track{height:8px;background:#303035;border-radius:20px;margin-top:12px;overflow:hidden}
+.fill{height:100%;background:linear-gradient(90deg,var(--yellow),var(--orange));border-radius:20px;transition:width .3s}
+.filters{display:flex;gap:8px;overflow:auto;margin:14px 0;scrollbar-width:none}
+.filters button{white-space:nowrap;border:1px solid var(--border);background:var(--card);padding:9px 15px;border-radius:25px;color:var(--muted);font-size:12px}
+.filters button.active{background:white;color:black}
+.habit{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:13px;margin-bottom:10px}
+.habit-icon{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-size:21px;flex-shrink:0}
+.habit-info{flex:1;min-width:0}.habit-name{font-size:14px;font-weight:700}.habit-meta{font-size:11px;color:var(--muted);margin-top:4px}
+.habit.done{opacity:.58}.habit.done .habit-name{text-decoration:line-through}
+.check{width:29px;height:29px;border-radius:50%;border:2px solid #666;background:none;flex-shrink:0}
+.check.checked{background:var(--green);border-color:var(--green)}
+.mini-actions{display:flex;gap:5px}
+.mini-actions button{background:var(--card2);border:0;border-radius:8px;padding:7px;font-size:11px;color:#ccc}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#101012;border-top:1px solid var(--border);display:flex;justify-content:space-around;padding:11px 3px 18px;z-index:20}
+.nav{background:none;border:0;color:var(--muted);display:grid;gap:4px;justify-items:center;font-size:10px;min-width:52px}
+.nav b{font-size:20px}.nav.active{color:var(--yellow)}
+.fab{position:fixed;right:20px;bottom:90px;width:55px;height:55px;border:0;border-radius:18px;background:var(--yellow);color:#000;font-size:29px;z-index:15;box-shadow:0 5px 25px #ffc40035}
+.button{background:var(--yellow);color:#000;border:0;border-radius:12px;padding:13px 17px;font-weight:800;width:100%}
+.button.secondary{background:var(--card2);border:1px solid var(--border);color:white}
+.button.danger{background:#50151a;color:#ffb5b5}
+.button-row{display:flex;gap:9px;margin-top:14px}.button-row>*{flex:1}
+.field{margin:14px 0}.field label{display:block;color:#ccc;font-size:12px;margin-bottom:7px}
+input,select,textarea{width:100%;background:#08080a;border:1px solid #34343a;color:white;border-radius:11px;padding:13px;outline:none}
+textarea{resize:vertical;min-height:95px}
+.color-list{display:flex;gap:12px;flex-wrap:wrap}
+.color{width:29px;height:29px;border-radius:50%;border:2px solid transparent}
+.color.selected{outline:2px solid white;outline-offset:3px}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:50;align-items:center;justify-content:center;padding:16px}
+.modal.open{display:flex}
+.modal-content{background:#171719;border:1px solid var(--border);border-radius:21px;padding:20px;width:100%;max-width:430px;max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;margin-bottom:15px}
+.modal-head button{border:0;background:none;font-size:24px}
+.feature{display:flex;align-items:center;gap:14px;text-align:left;width:100%;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:16px;margin-bottom:10px}
+.feature-icon{width:43px;height:43px;display:grid;place-items:center;border-radius:13px;font-size:21px}
+.feature strong{font-size:14px}.feature p{font-size:11px;color:var(--muted);margin-top:4px}
+.timer{text-align:center;padding:25px 10px}
+.timer-number{font-size:49px;font-weight:800;letter-spacing:2px;font-variant-numeric:tabular-nums;margin:15px 0}
+.timer-ring{width:210px;height:210px;border:8px solid #29292e;border-top-color:var(--yellow);border-radius:50%;margin:20px auto;display:grid;place-items:center}
+.timer-ring .timer-number{font-size:35px}
+.preset{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.preset button{background:var(--card2);border:1px solid var(--border);border-radius:25px;padding:9px 13px;font-size:12px}
+.preset button.active{border-color:var(--yellow);color:var(--yellow)}
+.journal-entry{border-left:3px solid var(--purple);padding:12px;background:var(--card2);border-radius:9px;margin:10px 0}
+.journal-entry p{font-size:13px;line-height:1.6;margin:7px 0}
+.journal-entry small{color:var(--muted)}
+.answer-row{display:flex;gap:6px;margin-top:9px}
+.answer-row button{flex:1;background:var(--card2);border:1px solid var(--border);padding:10px 3px;border-radius:10px;font-size:11px}
+.answer-row button.selected{border-color:var(--green);color:var(--green)}
+.challenge{background:var(--card);border:1px solid var(--border);border-radius:17px;padding:16px;margin-bottom:12px}
+.challenge h3{font-size:15px}.challenge p{font-size:12px;color:var(--muted);margin:7px 0}
+.challenge button{margin-top:12px}
+.ad-space{border:1px dashed #39393d;border-radius:12px;text-align:center;padding:15px;color:var(--muted);font-size:10px;margin:20px 0}
+.premium{background:linear-gradient(120deg,#291600,#17100a);border-color:#67400b}
+.premium small{color:var(--yellow);font-weight:bold}
+.empty{text-align:center;color:var(--muted);padding:25px;font-size:13px}
+@media(min-width:600px){main{padding:0 28px}.stats{gap:14px}}
+</style>
+<style id="pw_extra_style">
+.app,.main,main,#app{padding-bottom:104px}
+.bible-meta-grid{display:grid;grid-template-columns:1.4fr 0.8fr;gap:10px}
+.passage-box{background:#151518;border:1px solid #2b2b30;border-radius:14px;padding:14px;margin-top:10px;line-height:1.65;font-size:14px;color:#f3f3f5}
+.bible-entry{background:#151518;border:1px solid #26262b;border-radius:14px;padding:12px 14px;margin-top:10px}
+.bible-entry small{display:block;color:var(--muted);margin-top:4px;font-size:12px}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.row-actions .button{flex:1;min-width:140px}
+</style>
+<style id="pw_modal_theme_style">
+.modal{background:rgba(0,0,0,0.78);backdrop-filter:blur(6px)}
+.modal-content{background:#121215 !important;border:1px solid #2b2b32 !important;border-radius:20px !important;color:#f5f5f7 !important;box-shadow:0 20px 50px rgba(0,0,0,0.75) !important}
+.modal-head{border-bottom:1px solid #232329;padding-bottom:12px;margin-bottom:14px}
+.confirm-box{display:flex;flex-direction:column;gap:12px}
+.confirm-box p{margin:0;color:#b8b8c2;font-size:14px;line-height:1.55}
+.confirm-actions{display:flex;gap:10px;margin-top:6px}
+.confirm-actions .button{flex:1}
+</style>
+<style id="pw_bible_v3_style">
+.nav-svg{width:21px;height:21px;display:block;margin:0 auto 3px}
+.b-topbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.b-back{width:40px;height:40px;border-radius:999px;background:#1a1a1f;border:1px solid #2e2e36;color:#f5f5f7;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:18px;flex-shrink:0}
+.b-title-wrap{flex:1;min-width:0}
+.b-title-wrap h2{margin:0;font-size:19px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-search-wrap{position:relative;margin-bottom:14px}
+.b-search{width:100%;padding:12px 14px 12px 38px;border-radius:14px;background:#141418;border:1px solid #2a2a32;color:#fff;font-size:14px;box-sizing:border-box}
+.b-search-ico{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#9b9ba6;pointer-events:none}
+.b-sec-hdr{display:flex;align-items:center;justify-content:space-between;margin:16px 0 10px}
+.b-sec-left{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;color:#f5f5f7}
+.b-bar{width:3px;height:16px;border-radius:99px;background:var(--yellow,#ffc400)}
+.b-badge{background:#241f10;color:var(--yellow,#ffc400);border:1px solid #473912;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600}
+.b-book-card{display:flex;align-items:center;justify-content:space-between;background:#141418;border:1px solid #24242b;border-radius:16px;padding:12px 14px;margin-bottom:9px;cursor:pointer;text-align:left;width:100%;color:#fff}
+.b-book-card:active{border-color:var(--yellow,#ffc400)}
+.b-book-left{display:flex;align-items:center;gap:12px}
+.b-num{width:36px;height:36px;border-radius:10px;background:#221c0b;color:var(--yellow,#ffc400);border:1px solid #3c2f0e;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex-shrink:0}
+.b-book-name{font-weight:600;font-size:15px}
+.b-book-sub{font-size:11px;color:#9a9aa4;margin-top:2px}
+.b-hero{background:#18150c;border:1px solid #3c2f0e;border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;margin-bottom:14px}
+.b-hero-ico{width:46px;height:46px;border-radius:14px;background:#28200b;color:var(--yellow,#ffc400);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.b-chap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.b-chap-btn{background:#141418;border:1px solid #25252d;border-radius:14px;padding:12px 6px;color:#fff;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.b-chap-btn strong{font-size:16px;color:#fff}
+.b-chap-btn span{font-size:11px;color:#9b9ba6}
+.b-chap-btn.read{border-color:#5c4710;background:#1c1709}
+.b-chap-btn.read span{color:var(--yellow,#ffc400)}
+.b-pills{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none}
+.b-pills::-webkit-scrollbar{display:none}
+.b-pill{background:#151519;border:1px solid #282830;color:#d6d6de;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;flex-shrink:0}
+.b-pill.active{background:var(--yellow,#ffc400);color:#111;border-color:var(--yellow,#ffc400)}
+.b-tt{background:#1a1a1f;border:1px solid #2e2e36;color:#fff;border-radius:10px;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.b-verse-row{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid #202027}
+.b-verse-row:last-child{border-bottom:none}
+.b-vnum{color:var(--yellow,#ffc400);font-weight:700;font-size:13px;min-width:24px;padding-top:2px;font-variant-numeric:tabular-nums}
+.b-vtxt{color:#ececf0;line-height:1.62;margin:0;flex:1}
+</style>
+<style id="pw_sleek_logo_style">
+@keyframes pwSpin{to{transform:rotate(360deg)}}
+.pw-brand{display:inline-flex;align-items:center;gap:10px}
+.pw-logo-wrap{position:relative;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.pw-logo-ring{position:absolute;inset:0;width:36px;height:36px;border-radius:999px;border:2px solid rgba(255,196,0,0.22);border-top-color:var(--yellow,#ffc400);animation:pwSpin 2.6s linear infinite}
+.pw-logo-svg{position:relative;width:18px;height:18px;color:var(--yellow,#ffc400);z-index:1}
+.pw-loader-box{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px;gap:12px}
+.pw-loader-ring-wrap{position:relative;width:54px;height:54px;display:flex;align-items:center;justify-content:center}
+.pw-loader-ring{position:absolute;inset:0;border-radius:999px;border:2.5px solid rgba(255,196,0,0.18);border-top-color:var(--yellow,#ffc400);animation:pwSpin 1.15s linear infinite}
+.pw-loader-icon{position:relative;width:24px;height:24px;color:var(--yellow,#ffc400)}
+.card,.b-book-card,.b-chap-btn,.bible-entry,.empty{background:#141418 !important;border-color:#26262e !important}
+.b-hero{background:#16161b !important;border-color:#2b2b34 !important}
+.b-hero-ico,.b-num,.b-badge{background:#1c1b15 !important;border-color:#3a341c !important;color:var(--yellow,#ffc400) !important}
+[style*="linear-gradient"][style*="2b2108"],[style*="linear-gradient"][style*="1f1907"],[style*="background:#241c07"],[style*="background: #241c07"]{background:linear-gradient(145deg,#17171c 0%,#121216 100%) !important;border:1px solid #2c2c35 !important}
+</style>
+<style id="pw_clean_bottom_ad">
+main{display:flex;flex-direction:column;min-height:calc(100dvh - 64px)}
+#pwGlobalAd{margin-top:auto!important;margin-bottom:74px!important;margin-left:auto!important;margin-right:auto!important;width:100%;max-width:680px;padding:12px 16px 0}
+#pwGlobalAd .ad-space{margin:0!important;background:#141418;border:1px dashed #2b2b34;border-radius:14px;padding:12px 16px;color:#8c8c96;font-size:11px;letter-spacing:0.08em;text-align:center}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo" style="display:inline-flex;align-items:center;gap:10px">
+  <span class="pw-logo-wrap" aria-hidden="true">
+    <span class="pw-logo-ring"></span>
+    <svg class="pw-logo-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M12 6.5C9.8 4.8 6.8 4.5 4 5.2v13.3c2.8-.7 5.8-.4 8 1.3 2.2-1.7 5.2-2 8-1.3V5.2c-2.8-.7-5.8-.4-8 1.3Z"/>
+      <path d="M12 6.5v13.3"/>
+    </svg>
+  </span>
+  <span>Pure<span>Walk.</span></span>
+</div>
+ <div class="avatar" aria-label="PureWalk">
+  <svg viewBox="0 0 48 48" width="42" height="42" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <rect width="48" height="48" rx="13" fill="#ffc400"/>
+    <path d="M35.5 24A11.5 11.5 0 1 1 28.6 13.45" stroke="#0c0c10" stroke-width="4.2" stroke-linecap="round"/>
+    <path d="M24 19.6c-2.2-1.6-4.8-1.8-7-1.1v10.2c2.2-.7 4.8-.5 7 1.1 2.2-1.6 4.8-1.8 7-1.1V18.5c-2.2-.7-4.8-.5-7 1.1Z" fill="#0c0c10" stroke="#0c0c10" stroke-width="1.2" stroke-linejoin="round"/>
+    <path d="M24 19.6v10.2" stroke="#ffc400" stroke-width="1.4" stroke-linecap="round"/>
+  </svg>
+</div>
+</header>
+
+<main>
+<div id="app"></div>
+</main>
+
+<button class="fab" id="fab" onclick="openHabit()">+</button>
+
+<nav class="bottom">
+ <button class="nav active" data-page="today"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg><span>Today</span></button>
+ <button class="nav" data-page="insights"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M7 20v-7"/><path d="M12 20V8"/><path d="M17 20v-4"/></svg><span>Insights</span></button>
+ <button class="nav" data-page="bible"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9.8 4.8 6.8 4.5 4 5.2v13.3c2.8-.7 5.8-.4 8 1.3 2.2-1.7 5.2-2 8-1.3V5.2c-2.8-.7-5.8-.4-8 1.3Z"/><path d="M12 6.5v13.3"/></svg><span>Bible</span></button>
+ <button class="nav" data-page="challenges"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg><span>Challenges</span></button>
+ <button class="nav" data-page="more"><svg class="nav-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="19" cy="12" r="1.5" fill="currentColor"/></svg><span>More</span></button>
+</nav>
+
+<div class="modal" id="modal">
+ <div class="modal-content" id="modalContent"></div>
+</div>
+
+<script>
+
+
+function showNotice(message,title='PureWalk'){
+ const box=$('modalContent')||document.querySelector('.modal-content');
+ const modal=$('modal')||document.querySelector('.modal');
+ if(!box||!modal){return;}
+ box.innerHTML=`
+  <div class="modal-head"><h2>${escapeHTML(title)}</h2><button onclick="closeModal()">×</button></div>
+  <div class="confirm-box">
+   <p>${escapeHTML(message)}</p>
+   <div class="confirm-actions">
+    <button class="button" onclick="closeModal()">OK</button>
+   </div>
+  </div>`;
+ modal.classList.add('open');
+}
+
+
+
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('en-CA');
+const uid=()=>Date.now()+Math.floor(Math.random()*1000);
+const colors=['#f20d20','#ffc400','#168bff','#08b878','#8655f5','#ff8619','#11c5d9'];
+const icons={Prayer:'🙏','Bible Study':'📖',Worship:'🎵',Gratitude:'🌿',Character:'❤️',Health:'💪','Personal Growth':'✨'};
+
+let state;
+try{
+ state=JSON.parse(localStorage.getItem('purewalk_v2'));
+}catch(e){state=null}
+
+if(!state)state={
+ habits:[
+ {id:1,name:'Morning Prayer',category:'Prayer',time:'Morning',color:'#ffc400',target:'15 minutes',days:[]},
+ {id:2,name:'Read One Chapter',category:'Bible Study',time:'Morning',color:'#168bff',target:'1 chapter',days:[]},
+ {id:3,name:'Practice Gratitude',category:'Gratitude',time:'Afternoon',color:'#08b878',target:'3 things',days:[]},
+ {id:4,name:'Show Love & Kindness',category:'Character',time:'Afternoon',color:'#f20d20',target:'1 action',days:[]},
+ {id:5,name:'Evening Reflection',category:'Personal Growth',time:'Evening',color:'#8655f5',target:'10 minutes',days:[]}
+ ],
+ journal:[],exams:{},challenges:[],fast:null,focus:null,history:{}
+};
+
+function save(){localStorage.setItem('purewalk_v2',JSON.stringify(state))}
+let page='today',filter='All',editing=null,chosenColor=colors[0],fastPreset=12;
+let interval=null;
+
+function done(h){return h.days.includes(today())}
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+
+function completedToday(){return state.habits.filter(done).length}
+function completion(){return state.habits.length?Math.round(completedToday()/state.habits.length*100):0}
+
+function streak(){
+ let n=0,d=new Date();
+ if(!state.habits.some(h=>done(h)))d.setDate(d.getDate()-1);
+ for(let i=0;i<365;i++){
+  let key=d.toLocaleDateString('en-CA');
+  if(!state.habits.some(h=>h.days.includes(key)))break;
+  n++;d.setDate(d.getDate()-1);
+ }
+ return n;
+}
+
+function heading(label,title,sub){
+ return `<div class="heading"><small>${label}</small><h1>${title}</h1><p>${sub}</p></div>`;
+}
+
+function render(){
+ document.querySelectorAll('nav.bottom .nav[data-page]').forEach(btn=>{
+  btn.classList.toggle('active',btn.dataset.page===page);
+ });
+ clearInterval(interval);
+ const app=$('app');
+ if(page==='today')app.innerHTML=renderToday();
+ if(page==='insights')app.innerHTML=renderInsights();
+ if(page==='challenges')app.innerHTML=renderChallenges();
+ if(page==='more')app.innerHTML=renderMore();
+ if(page==='fasting')app.innerHTML=renderFasting();
+ if(page==='focus')app.innerHTML=renderFocus();
+ if(page==='bible')app.innerHTML=renderBible();
+ if(page==='journal')app.innerHTML=renderJournal();
+ if(page==='exam')app.innerHTML=renderExam();
+ if(page==='premium')app.innerHTML=renderPremium();
+ if(page==='settings')app.innerHTML=renderSettings();
+ document.querySelectorAll('.nav').forEach(b=>b.classList.toggle('active',b.dataset.page===page));
+ const pwApp=document.getElementById('app');
+ let pwAd=document.getElementById('pwGlobalAd');
+ if(pwApp&&pwApp.parentNode){
+  if(!pwAd){
+   pwAd=document.createElement('div');
+   pwAd.id='pwGlobalAd';
+   pwAd.innerHTML='<div class="ad-space">ADVERTISEMENT · FREE PLAN</div>';
+  }
+  if(pwAd.previousElementSibling!==pwApp){
+   pwApp.insertAdjacentElement('afterend',pwAd);
+  }
+ }
+
+ $('fab').style.display=['today','challenges'].includes(page)?'block':'none';
+ if(page==='fasting'||page==='focus')startTicker();
+}
+
+function renderToday(){
+ let list=state.habits.filter(h=>filter==='All'||h.time===filter);
+ let pct=completion();
+ return `
+ ${heading('YOUR DAILY JOURNEY','Good morning, <span class="yellow">Friend.</span>','Small steps. Stronger faith. Every day.')}
+ <div class="card streak">
+  <div><small>YOUR CURRENT STREAK</small><h2>🔥 ${streak()} Days</h2><small>Consistency grows one day at a time.</small></div>
+  <div class="flame">🏆</div>
+ </div>
+ <div class="stats">
+  <div class="stat"><div class="symbol">📖</div><h2>${state.habits.length}</h2><p>Total habits</p></div>
+  <div class="stat"><div class="symbol">✓</div><h2>${completedToday()}</h2><p>Completed today</p></div>
+  <div class="stat"><div class="symbol">⭐</div><h2>${pct}%</h2><p>Daily progress</p></div>
+ </div>
+ <div class="section-head"><h2>Today's Journey</h2><button onclick="openHabit()">+ New habit</button></div>
+ <div class="card">
+  <div class="progress-top"><span>Daily completion</span><strong>${pct}%</strong></div>
+  <div class="track"><div class="fill" style="width:${pct}%"></div></div>
+ </div>
+ <div class="filters">
+ ${['All','Morning','Afternoon','Evening'].map(x=>`<button class="${filter===x?'active':''}" onclick="setFilter('${x}')">${x}</button>`).join('')}
+ </div>
+ ${list.length?list.map(h=>`
+ <div class="habit ${done(h)?'done':''}">
+  <div class="habit-icon" style="background:${h.color}22;color:${h.color}">${icons[h.category]||'⭐'}</div>
+  <div class="habit-info"><div class="habit-name">${escapeHTML(h.name)}</div><div class="habit-meta">${escapeHTML(h.category)} · ${h.time}</div><div class="habit-meta">${escapeHTML(h.target||'Daily habit')}</div></div>
+  <div class="mini-actions"><button onclick="openHabit(${h.id})">Edit</button></div>
+  <button class="check ${done(h)?'checked':''}" onclick="toggleHabit(${h.id})">${done(h)?'✓':''}</button>
+ </div>`).join(''):'<div class="empty">No habits in this period. Add your first habit.</div>'}
+ <div class="card premium"><small>✦ PUREWALK PREMIUM</small><h2 style="margin:9px 0">Go further in your journey.</h2><p style="font-size:12px;color:#c7b9a5">Unlock deeper analytics, advanced customization and exclusive programs.</p><button class="button" style="margin-top:14px" onclick="go('premium')">Explore Premium</button></div>`;
+}
+
+function setFilter(x){filter=x;render()}
+
+function toggleHabit(id){
+ let h=state.habits.find(x=>x.id===id);if(!h)return;
+ if(done(h))h.days=h.days.filter(d=>d!==today());
+ else h.days.push(today());
+ state.history[today()]=completedToday();
+ save();render();
+}
+
+function openHabit(id){
+ editing=id||null;
+ let h=state.habits.find(x=>x.id===id);
+ chosenColor=h?.color||colors[0];
+ $('modalContent').innerHTML=`
+ <div class="modal-head"><h2>${h?'Edit habit':'Create a habit'}</h2><button onclick="closeModal()">×</button></div>
+ <div class="field"><label>Habit name</label><input id="hn" maxlength="70" value="${escapeHTML(h?.name||'')}" placeholder="e.g. Read one Bible chapter"></div>
+ <div class="field"><label>Category</label><select id="hc">${Object.keys(icons).map(x=>`<option ${h?.category===x?'selected':''}>${x}</option>`).join('')}</select></div>
+ <div class="field"><label>Schedule</label><select id="ht">${['Morning','Afternoon','Evening'].map(x=>`<option ${h?.time===x?'selected':''}>${x}</option>`).join('')}</select></div>
+ <div class="field"><label>Daily target</label><input id="target" value="${escapeHTML(h?.target||'')}" placeholder="e.g. 20 minutes"></div>
+ <div class="field"><label>Choose a color</label><div class="color-list">${colors.map(c=>`<button class="color ${chosenColor===c?'selected':''}" style="background:${c}" onclick="pickColor('${c}',this)"></button>`).join('')}</div></div>
+ <button class="button" onclick="saveHabit()">${h?'Save changes':'Create habit'}</button>
+ ${h?`<button class="button danger" style="margin-top:10px" onclick="deleteHabit(${h.id})">Delete habit</button>`:''}`;
+ $('modal').classList.add('open');
+}
+
+function pickColor(c,b){chosenColor=c;document.querySelectorAll('.color').forEach(x=>x.classList.remove('selected'));b.classList.add('selected')}
+function closeModal(){$('modal').classList.remove('open')}
+
+function saveHabit(){
+ try{
+  if(!Array.isArray(state.habits))state.habits=[];
+  let name=$('hn').value.trim();
+  if(!name){showNotice('Enter a habit name.');return}
+  let data={
+   name,
+   category:$('hc').value,
+   time:$('ht').value,
+   target:$('target').value.trim(),
+   color:chosenColor
+  };
+  if(editing){
+   let existing=state.habits.find(h=>h.id===editing);
+   if(existing)Object.assign(existing,data);
+   else state.habits.push({id:uid(),...data,days:[]});
+  }else{
+   state.habits.push({id:uid(),...data,days:[]});
+   filter='All';
+  }
+  save();closeModal();render();
+ }catch(err){
+  alert('Could not save habit: '+(err&&err.message?err.message:err));
+ }
+}
+
+let pendingConfirmAction=null;
+function askConfirm(title,message,confirmLabel,onConfirm,danger=true){
+ pendingConfirmAction=onConfirm;
+ $('modalContent').innerHTML=`
+  <div class="modal-head"><h2>${escapeHTML(title)}</h2><button onclick="closeModal()">×</button></div>
+  <div class="confirm-box">
+   <p>${escapeHTML(message)}</p>
+   <div class="confirm-actions">
+    <button class="button secondary" onclick="closeModal()">Cancel</button>
+    <button class="button ${danger?'danger':''}" onclick="runConfirmedAction()">${escapeHTML(confirmLabel||'Confirm')}</button>
+   </div>
+  </div>`;
+ $('modal').classList.add('open');
+}
+function runConfirmedAction(){
+ const fn=pendingConfirmAction;
+ pendingConfirmAction=null;
+ closeModal();
+ if(typeof fn==='function')fn();
+}
+
+function deleteHabit(id){
+ askConfirm(
+  'Delete habit?',
+  'This will remove the habit and its recorded history from PureWalk.',
+  'Delete habit',
+  ()=>{
+   state.habits=state.habits.filter(h=>h.id!==id);
+   save();render();
+  },
+  true
+ );
+}
+
+function go(p){page=p;render();window.scrollTo(0,0)}
+function renderInsights(){
+ let pct=completion(),days=[];
+ for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);let k=d.toLocaleDateString('en-CA');let count=state.habits.filter(h=>h.days.includes(k)).length;days.push({label:d.toLocaleDateString('en',{weekday:'short'}),count})}
+ let max=Math.max(1,...days.map(d=>d.count));
+ return `${heading('YOUR PROGRESS','Faith <span class="yellow">Insights.</span>','See how consistently you are building good habits.')}
+ <div class="card"><small>Today's completion</small><h2 style="font-size:34px;margin:8px 0">${pct}%</h2><div class="track"><div class="fill" style="width:${pct}%"></div></div></div>
+ <div class="stats"><div class="stat"><h2>${streak()}</h2><p>Current streak</p></div><div class="stat"><h2>${state.habits.length}</h2><p>Habits created</p></div><div class="stat"><h2>${completedToday()}</h2><p>Completed today</p></div></div>
+ <div class="section-head"><h2>7-Day Activity</h2></div>
+ <div class="card" style="display:flex;align-items:end;justify-content:space-between;height:180px;padding:20px 12px">
+ ${days.map(d=>`<div style="height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px;flex:1"><span style="font-size:10px;color:var(--muted)">${d.count}</span><div style="width:65%;height:${Math.max(5,d.count/max*95)}px;background:var(--yellow);border-radius:6px 6px 2px 2px"></div><small style="color:var(--muted)">${d.label}</small></div>`).join('')}
+ </div>
+ <div class="section-head"><h2>Your habits</h2></div>
+ ${state.habits.map(h=>`<div class="card"><b>${escapeHTML(h.name)}</b><p style="color:var(--muted);font-size:12px;margin-top:6px">${h.days.length} total recorded completions</p></div>`).join('')}`;
+}
+
+const challengeDefaults=[
+ {name:'30-Day Bible Reading',desc:'Build a consistent Bible reading routine.',days:30,icon:'📖'},
+ {name:'7-Day Prayer Challenge',desc:'Make dedicated time for prayer.',days:7,icon:'🙏'},
+ {name:'21 Days of Gratitude',desc:'Practice gratitude every day.',days:21,icon:'💛'},
+ {name:'14 Days of Kindness',desc:'Make one intentional act of kindness each day.',days:14,icon:'❤️'}
+];
+function renderChallenges(){
+ return `${heading('GROW WITH PURPOSE','Faith <span class="yellow">Challenges.</span>','Make meaningful progress, one day at a time.')}
+ ${challengeDefaults.map((c,i)=>{
+ let joined=state.challenges.find(x=>x.id===i);
+ return `<div class="challenge"><h3>${c.icon} ${c.name}</h3><p>${c.desc}</p><small style="color:var(--muted)">${joined?joined.progress:0} / ${c.days} days</small><div class="track"><div class="fill" style="width:${joined?joined.progress/c.days*100:0}%"></div></div><button class="button ${joined?'secondary':''}" onclick="challengeAction(${i})">${joined?(joined.progress>=c.days?'Completed':"Record today's progress"):'Join challenge'}</button></div>`;
+ }).join('')}`;
+}
+function challengeAction(i){
+ const maxDays = challengeDefaults[i]?.days || 7;
+ let c=state.challenges.find(x=>x.id===i);
+ if(!c){
+  state.challenges.push({id:i,progress:1,lastDay:today()});
+  save();render();return;
+ }
+ if(c.progress<maxDays){
+  if(c.lastDay===today()){showNotice('You have already recorded progress today.');return}
+  c.progress++;c.lastDay=today();
+ }
+ save();render();
+}
+
+function renderMore(){
+ return `${heading('YOUR PERSONAL SPACE','More from <span class="yellow">PureWalk.</span>','Tools for your daily walk of faith.')}
+ ${feature('⏱️','Fasting Timer','12-hour, 16-hour, 24-hour and custom fasts','fasting','#ffc400')}
+ ${feature('🙏','Prayer & Study Focus','Dedicated focus sessions and timers','focus','#08b878')}
+ ${feature('📖','Bible Reader & Tracker','Read chapters, log progress and reflection notes','bible','#ffc400')}
+ ${feature('📓','Prayer Journal','Record prayers and answered prayers','journal','#8655f5')}
+ ${feature('🌙','Daily Examination','Reflect on your day with grace','exam','#168bff')}
+ ${feature('⭐','PureWalk Premium','Explore membership and advanced features','premium','#ff8619')}
+ ${feature('⚙️','Settings & Data','Manage your habits and personal data','settings','#929298')}`;
+}
+function feature(icon,title,desc,target,color){
+ return `<button class="feature" onclick="go('${target}')"><span class="feature-icon" style="background:${color}22;color:${color}">${icon}</span><span><strong>${title}</strong><p>${desc}</p></span><span style="margin-left:auto;color:var(--muted)">›</span></button>`;
+}
+
+function formatTime(ms){
+ ms=Math.max(0,Math.floor(ms/1000));
+ let h=Math.floor(ms/3600),m=Math.floor(ms%3600/60),s=ms%60;
+ return [h,m,s].map(x=>String(x).padStart(2,'0')).join(':');
+}
+
+function renderFasting(){
+ let active=state.fast;
+ return `${heading('FASTING & PRAYER','Fasting <span class="yellow">Timer.</span>','Set aside intentional time for prayer and reflection.')}
+ <div class="card">
+ <p style="color:var(--muted);font-size:12px">Choose your fasting duration</p>
+ <div class="preset">${[12,16,24].map(h=>`<button class="${fastPreset===h?'active':''}" onclick="setFastPreset(${h})">${h}h Fast</button>`).join('')}</div>
+ <div class="field"><label>Custom duration (hours)</label><input type="number" id="customFast" min="1" max="168" value="${fastPreset}"></div>
+ <div class="timer">
+ <div style="color:var(--muted);font-size:12px">${active?'FAST IN PROGRESS':'YOUR FASTING SESSION'}</div>
+ <div class="timer-ring"><div><div style="font-size:12px;color:var(--muted)">TIME ${active?'REMAINING':'READY'}</div><div class="timer-number" id="fastClock">${active?formatTime(active.end-Date.now()):'00:00:00'}</div></div></div>
+ <p id="fastStatus" style="color:var(--muted);font-size:12px">${active?'Your fast is underway. Stay focused and take care of your health.':'Choose a duration and begin when ready.'}</p>
+ </div>
+ ${active?`<button class="button" onclick="stopFast()">End fast</button>`:`<button class="button" onclick="startFast()">Start fasting timer</button>`}
+ </div>
+ <div class="card"><b>Remember</b><p style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px">Fasting is a personal spiritual practice. Choose a duration appropriate for your circumstances. Stay hydrated where appropriate and do not ignore medical needs or warning symptoms. This timer is a tracking tool, not medical guidance.</p></div>`;
+}
+function setFastPreset(h){fastPreset=h;render()}
+function startFast(){
+ let h=Number($('customFast').value);
+ if(!Number.isFinite(h)||h<1||h>168){showNotice('Choose between 1 and 168 hours.');return}
+ state.fast={start:Date.now(),end:Date.now()+h*3600000,hours:h};
+ save();render();
+}
+function stopFast(){askConfirm('End this fasting session?',()=>{state.fast=null;save();render();});}
+
+function renderFocus(){
+ let f=state.focus;
+ return `${heading('QUIET MOMENTS','Focus <span class="yellow">Mode.</span>','Create intentional space for prayer and study.')}
+ <div class="card">
+ <div class="field"><label>Session type</label><select id="focusType"><option>Prayer</option><option>Bible Study</option><option>Worship</option><option>Reflection</option></select></div>
+ <div class="field"><label>Duration in minutes</label><input type="number" id="focusMinutes" min="1" max="240" value="20"></div>
+ <div class="timer">
+ <div class="timer-ring"><div><div style="font-size:11px;color:var(--muted)">FOCUS SESSION</div><div class="timer-number" id="focusClock">${f?formatTime(f.end-Date.now()):'00:20:00'}</div></div></div>
+ <p id="focusStatus" style="font-size:12px;color:var(--muted)">${f?'Your session is in progress.':'Choose a duration to begin.'}</p>
+ </div>
+ ${f?`<button class="button danger" onclick="stopFocus()">End session</button>`:`<button class="button" onclick="startFocus()">Start focus session</button>`}
+ </div>`;
+}
+function startFocus(){
+ let m=Number($('focusMinutes').value);
+ if(!Number.isFinite(m)||m<1||m>240){showNotice('Choose between 1 and 240 minutes.');return}
+ state.focus={start:Date.now(),end:Date.now()+m*60000,type:$('focusType').value};
+ save();render();
+}
+function stopFocus(){state.focus=null;save();render()}
+
+function startTicker(){
+ clearInterval(interval);
+ interval=setInterval(()=>{
+  if(page==='fasting'&&state.fast){
+   let left=state.fast.end-Date.now();
+   if(left<=0){state.fast=null;save();render();showNotice('Your fasting timer is complete. Take a moment to reflect.');return}
+   if($('fastClock'))$('fastClock').textContent=formatTime(left);
+  }
+  if(page==='focus'&&state.focus){
+   let left=state.focus.end-Date.now();
+   if(left<=0){state.focus=null;save();render();showNotice('Your focus session is complete. Well done.');return}
+   if($('focusClock'))$('focusClock').textContent=formatTime(left);
+  }
+ },1000);
+}
+
+function renderJournal(){
+ return `${heading('YOUR PRIVATE SPACE','Prayer <span class="yellow">Journal.</span>','A personal place for prayers, reflections and testimonies.')}
+ <div class="card"><div class="field"><label>Prayer or reflection title</label><input id="jtitle" placeholder="e.g. Wisdom for an important decision"></div><div class="field"><label>Your entry</label><textarea id="jbody" placeholder="Write your prayer or reflection..."></textarea></div><button class="button" onclick="addJournal()">Save journal entry</button></div>
+ <div class="section-head"><h2>Your entries</h2><small style="color:var(--muted)">${state.journal.length} entries</small></div>
+ ${state.journal.length?state.journal.slice().reverse().map(j=>`<div class="journal-entry"><b>${escapeHTML(j.title)}</b><p>${escapeHTML(j.body)}</p><small>${new Date(j.date).toLocaleString()} · ${j.answered?'Answered':'Ongoing'}</small><div class="button-row"><button class="button secondary" onclick="answerJournal(${j.id})">${j.answered?'Mark ongoing':'Mark answered'}</button><button class="button danger" onclick="deleteJournal(${j.id})">Delete</button></div></div>`).join(''):'<div class="empty">Your journal is waiting for its first entry.</div>'}`;
+}
+function addJournal(){
+ let title=$('jtitle').value.trim(),body=$('jbody').value.trim();
+ if(!title||!body){showNotice('Please enter a title and your entry.');return}
+ state.journal.push({id:uid(),title,body,date:Date.now(),answered:false});save();render();
+}
+function answerJournal(id){let j=state.journal.find(x=>x.id===id);j.answered=!j.answered;save();render()}
+function deleteJournal(id){
+ askConfirm(
+  'Delete journal entry?',
+  'This prayer note will be permanently removed.',
+  'Delete entry',
+  ()=>{state.journal=state.journal.filter(x=>x.id!==id);save();render();},
+  true
+ );
+}
+
+const questions=[
+'Did my words build others up today?',
+'Did I respond with patience rather than harshness?',
+'Did I make space to listen to God?',
+'Was I grateful for the good in my day?',
+'Did I show love and kindness to others?'
+];
+function renderExam(){
+ let old=state.exams[today()]||{};
+ return `${heading('END YOUR DAY WITH GRACE','Daily <span class="yellow">Examination.</span>','Reflect honestly. Learn gently. Begin again.')}
+ <div class="card"><p style="color:var(--muted);font-size:12px;margin-bottom:18px">There is room to grow. This is a reflection, not a judgment.</p>
+ ${questions.map((q,i)=>`<div style="margin-bottom:21px"><b style="font-size:13px">${q}</b><div class="answer-row">${['Yes','Partial','Need Grace'].map(a=>`<button class="${old.answers?.[i]===a?'selected':''}" onclick="examAnswer(${i},'${a}',this)">${a}</button>`).join('')}</div></div>`).join('')}
+ <div class="field"><label>What would you like to reflect on?</label><textarea id="examNote" placeholder="Write a few thoughts for tomorrow...">${escapeHTML(old.note||'')}</textarea></div>
+ <button class="button" onclick="saveExam()">Save reflection</button>
+ </div>
+ <div class="card" style="border-color:#72551b;background:#211b0e"><b style="color:var(--yellow)">A reminder</b><p style="font-size:13px;line-height:1.7;margin-top:8px">“His mercies never come to an end; they are new every morning.” — Lamentations 3:22–23</p></div>`;
+}
+let examAnswers={};
+function examAnswer(i,a,b){
+ examAnswers[i]=a;
+ b.parentElement.querySelectorAll('button').forEach(x=>x.classList.remove('selected'));
+ b.classList.add('selected');
+}
+function saveExam(){
+ let answers={...(state.exams[today()]?.answers||{}),...examAnswers};
+ state.exams[today()]={answers,note:$('examNote').value,date:today()};
+ save();examAnswers={};showNotice('Your reflection has been saved. Give yourself grace.');render();
+}
+
+function renderPremium(){
+ return `${heading('MEMBERSHIP','PureWalk <span class="yellow">Premium.</span>','More tools for your personal growth journey.')}
+ <div class="card premium"><small>PUREWALK PREMIUM</small><h2 style="font-size:29px;margin:12px 0">$2.99 <span style="font-size:12px">/ month</span></h2><p style="font-size:12px;color:#c8bba8">Proposed launch pricing. Final prices may vary by country.</p></div>
+ ${['Advanced insights and historical analytics','Unlimited custom habit themes and icons','Exclusive guided challenges','Cloud backup and synchronization','Additional journal tools','Ad-free experience'].map(x=>`<div class="card">✓ &nbsp; ${x}</div>`).join('')}
+ <div class="card"><b>Free plan</b><p style="font-size:12px;color:var(--muted);margin-top:7px">Core habit tracking, prayer, Bible reading, basic timers and personal reflections remain free.</p></div>
+ <button class="button" onclick="showNotice('Payments are not connected yet. Subscription checkout will be enabled after backend and payment integration.')">Premium checkout — coming soon</button>`;
+}
+function renderSettings(){
+ return `${heading('PREFERENCES','Settings & <span class="yellow">Data.</span>','Manage your local PureWalk data.')}
+ <div class="card"><b>Export your data</b><p style="font-size:12px;color:var(--muted);margin:7px 0 12px">Download a backup of your habits, journal and reflections.</p><button class="button" onclick="exportData()">Export backup</button></div>
+ <div class="card"><b>Restore a backup</b><div class="field"><input type="file" id="restoreFile" accept=".json,application/json"></div><button class="button secondary" onclick="restoreData()">Restore backup</button></div>
+ <div class="card"><b>Reset application data</b><p style="font-size:12px;color:var(--muted);margin:7px 0 12px">This permanently clears locally stored app information.</p><button class="button danger" onclick="resetData()">Reset all data</button></div>
+ <p style="font-size:11px;color:var(--muted);padding:10px">Current version: PureWalk 2.0 · Local prototype</p>`;
+}
+function exportData(){
+ let blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+ let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='purewalk-backup.json';a.click();URL.revokeObjectURL(a.href);
+}
+function restoreData(){
+ let file=$('restoreFile').files[0];if(!file){showNotice('Choose a backup file.');return}
+ let reader=new FileReader();
+ reader.onload=()=>{try{let data=JSON.parse(reader.result);if(!data.habits||!Array.isArray(data.habits))throw Error();state=data;save();go('today');showNotice('Backup restored.')}catch(e){showNotice('This backup file is not valid.')}};
+ reader.readAsText(file);
+}
+function resetData(){
+ askConfirm(
+  'Reset all data?',
+  'This will permanently clear your habits, Bible log, journal, and reflections stored on this device.',
+  'Reset data',
+  ()=>{localStorage.removeItem('purewalk_v2');location.reload();},
+  true
+ );
+}
+
+document.addEventListener('click',e=>{
+ let b=e.target.closest('[data-page]');
+ if(b)go(b.dataset.page);
+});
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+
+
+if(!Array.isArray(state.bibleLog))state.bibleLog=[];
+
+if(!Array.isArray(state.bibleLog))state.bibleLog=[];
+if(!state.bibleCache||typeof state.bibleCache!=='object')state.bibleCache={};
+
+const BIBLE_CATALOG=[
+ {n:1,b:'Genesis',c:50,t:'OT'},{n:2,b:'Exodus',c:40,t:'OT'},{n:3,b:'Leviticus',c:27,t:'OT'},
+ {n:4,b:'Numbers',c:36,t:'OT'},{n:5,b:'Deuteronomy',c:34,t:'OT'},{n:6,b:'Joshua',c:24,t:'OT'},
+ {n:7,b:'Judges',c:21,t:'OT'},{n:8,b:'Ruth',c:4,t:'OT'},{n:9,b:'1 Samuel',c:31,t:'OT'},
+ {n:10,b:'2 Samuel',c:24,t:'OT'},{n:11,b:'1 Kings',c:22,t:'OT'},{n:12,b:'2 Kings',c:25,t:'OT'},
+ {n:13,b:'1 Chronicles',c:29,t:'OT'},{n:14,b:'2 Chronicles',c:36,t:'OT'},{n:15,b:'Ezra',c:10,t:'OT'},
+ {n:16,b:'Nehemiah',c:13,t:'OT'},{n:17,b:'Esther',c:10,t:'OT'},{n:18,b:'Job',c:42,t:'OT'},
+ {n:19,b:'Psalms',c:150,t:'OT'},{n:20,b:'Proverbs',c:31,t:'OT'},{n:21,b:'Ecclesiastes',c:12,t:'OT'},
+ {n:22,b:'Song of Solomon',c:8,t:'OT'},{n:23,b:'Isaiah',c:66,t:'OT'},{n:24,b:'Jeremiah',c:52,t:'OT'},
+ {n:25,b:'Lamentations',c:5,t:'OT'},{n:26,b:'Ezekiel',c:48,t:'OT'},{n:27,b:'Daniel',c:12,t:'OT'},
+ {n:28,b:'Hosea',c:14,t:'OT'},{n:29,b:'Joel',c:3,t:'OT'},{n:30,b:'Amos',c:9,t:'OT'},
+ {n:31,b:'Obadiah',c:1,t:'OT'},{n:32,b:'Jonah',c:4,t:'OT'},{n:33,b:'Micah',c:7,t:'OT'},
+ {n:34,b:'Nahum',c:3,t:'OT'},{n:35,b:'Habakkuk',c:3,t:'OT'},{n:36,b:'Zephaniah',c:3,t:'OT'},
+ {n:37,b:'Haggai',c:2,t:'OT'},{n:38,b:'Zechariah',c:14,t:'OT'},{n:39,b:'Malachi',c:4,t:'OT'},
+ {n:40,b:'Matthew',c:28,t:'NT'},{n:41,b:'Mark',c:16,t:'NT'},{n:42,b:'Luke',c:24,t:'NT'},
+ {n:43,b:'John',c:21,t:'NT'},{n:44,b:'Acts',c:28,t:'NT'},{n:45,b:'Romans',c:16,t:'NT'},
+ {n:46,b:'1 Corinthians',c:16,t:'NT'},{n:47,b:'2 Corinthians',c:13,t:'NT'},{n:48,b:'Galatians',c:6,t:'NT'},
+ {n:49,b:'Ephesians',c:6,t:'NT'},{n:50,b:'Philippians',c:4,t:'NT'},{n:51,b:'Colossians',c:4,t:'NT'},
+ {n:52,b:'1 Thessalonians',c:5,t:'NT'},{n:53,b:'2 Thessalonians',c:3,t:'NT'},{n:54,b:'1 Timothy',c:6,t:'NT'},
+ {n:55,b:'2 Timothy',c:4,t:'NT'},{n:56,b:'Titus',c:3,t:'NT'},{n:57,b:'Philemon',c:1,t:'NT'},
+ {n:58,b:'Hebrews',c:13,t:'NT'},{n:59,b:'James',c:5,t:'NT'},{n:60,b:'1 Peter',c:5,t:'NT'},
+ {n:61,b:'2 Peter',c:3,t:'NT'},{n:62,b:'1 John',c:5,t:'NT'},{n:63,b:'2 John',c:1,t:'NT'},
+ {n:64,b:'3 John',c:1,t:'NT'},{n:65,b:'Jude',c:1,t:'NT'},{n:66,b:'Revelation',c:22,t:'NT'}
+];
+
+let bibleView='books';
+let bibleSearch='';
+let bibleBook='Genesis';
+let bibleChapter=2;
+let bibleFontPx=16;
+let bibleTranslation='web';
+let bibleLoading=false;
+let bibleError='';
+
+function bookMeta(name){
+ return BIBLE_CATALOG.find(x=>x.b===name)||{n:0,b:name,c:10,t:'OT'};
+}
+function isChapterLogged(book,chap){
+ return state.bibleLog.some(x=>x.book===book&&Number(x.chapter)===Number(chap));
+}
+function chapterCacheKey(book,chap,trans){
+ return (trans||'web')+':'+book+':'+chap;
+}
+function setBibleSearch(val){
+ bibleSearch=val;
+ render();
+ const inp=$('bSearch');
+ if(inp){inp.focus();inp.setSelectionRange(val.length,val.length);}
+}
+function openBibleBook(name){
+ bibleBook=name;
+ bibleView='chapters';
+ render();
+ window.scrollTo(0,0);
+}
+function openBibleChapter(chap){
+ const meta=bookMeta(bibleBook);
+ bibleChapter=Math.min(Math.max(1,Number(chap)||1),meta.c);
+ bibleView='reader';
+ bibleError='';
+ render();
+ window.scrollTo(0,0);
+ ensureChapterLoaded(meta.b,bibleChapter,bibleTranslation);
+}
+function toggleBibleFont(){
+ bibleFontPx=bibleFontPx>=20?15:bibleFontPx+2;
+ render();
+}
+function toggleBibleTranslation(){
+ bibleTranslation=bibleTranslation==='web'?'kjv':'web';
+ bibleError='';
+ render();
+ ensureChapterLoaded(bibleBook,bibleChapter,bibleTranslation);
+}
+function backBible(){
+ if(bibleView==='reader'){bibleView='chapters';render();}
+ else if(bibleView==='chapters'){bibleView='books';render();}
+ else{go('today');}
+}
+
+async function ensureChapterLoaded(book,chap,trans){
+ const key=chapterCacheKey(book,chap,trans);
+ if(Array.isArray(state.bibleCache[key])&&state.bibleCache[key].length){
+  bibleLoading=false;
+  bibleError='';
+  return;
+ }
+ bibleLoading=true;
+ bibleError='';
+ render();
+ try{
+  const query=encodeURIComponent(book+' '+chap);
+  const url='https://bible-api.com/'+query+'?translation='+encodeURIComponent(trans||'web');
+  const res=await fetch(url,{cache:'force-cache'});
+  if(!res.ok)throw new Error('HTTP '+res.status);
+  const data=await res.json();
+  const verses=Array.isArray(data.verses)?data.verses.map(v=>({
+   verse:Number(v.verse)||0,
+   text:String(v.text||'').replace(/\s+/g,' ').trim()
+  })).filter(v=>v.text):[];
+  if(!verses.length)throw new Error('No verses returned');
+  state.bibleCache[key]=verses;
+  bibleLoading=false;
+  bibleError='';
+  save();
+  if(page==='bible'&&bibleView==='reader'&&bibleBook===book&&bibleChapter===chap&&bibleTranslation===trans){
+   render();
+  }
+ }catch(err){
+  bibleLoading=false;
+  bibleError='Unable to load Scripture right now ('+(err&&err.message?err.message:'network error')+'). Check your connection or try again.';
+  if(page==='bible'&&bibleView==='reader'&&bibleBook===book&&bibleChapter===chap){
+   render();
+  }
+ }
+}
+
+function renderBible(){
+ if(bibleView==='chapters')return renderBibleChapters();
+ if(bibleView==='reader')return renderBibleReader();
+ return renderBibleBooks();
+}
+
+function renderBibleBooks(){
+ const q=bibleSearch.trim().toLowerCase();
+ const list=q?BIBLE_CATALOG.filter(x=>x.b.toLowerCase().includes(q)):BIBLE_CATALOG;
+ const ot=list.filter(x=>x.t==='OT');
+ const nt=list.filter(x=>x.t==='NT');
+ const renderGroup=(title,countLabel,items)=>items.length?`
+  <div class="b-sec-hdr">
+   <div class="b-sec-left"><span class="b-bar"></span><span>${title}</span></div>
+   <span class="b-badge">${countLabel}</span>
+  </div>
+  ${items.map(item=>`
+   <button class="b-book-card" onclick="openBibleBook('${escapeHTML(item.b)}')">
+    <span class="b-book-left">
+     <span class="b-num">${item.n}</span>
+     <span>
+      <div class="b-book-name">${escapeHTML(item.b)}</div>
+      <div class="b-book-sub">${item.c} ${item.c===1?'chapter':'chapters'}</div>
+     </span>
+    </span>
+    <span style="color:#7e7e8a;font-size:18px">›</span>
+   </button>`).join('')}`:``;
+
+ return `
+ <div class="b-topbar">
+  <button class="b-back" onclick="backBible()" aria-label="Back">←</button>
+  <div class="b-title-wrap"><h2>Bible: Select Book</h2></div>
+  <button class="b-tt" onclick="toggleBibleTranslation()">${bibleTranslation.toUpperCase()}</button>
+ </div>
+ <div class="b-search-wrap">
+  <svg class="b-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input id="bSearch" class="b-search" type="search" value="${escapeHTML(bibleSearch)}" oninput="setBibleSearch(this.value)" placeholder="Search books...">
+ </div>
+ ${renderGroup('Old Testament','39 books',ot)}
+ ${renderGroup('New Testament','27 books',nt)}
+ ${!list.length?'<div class="empty">No matching Bible books found.</div>':''}`;
+}
+
+function renderBibleChapters(){
+ const meta=bookMeta(bibleBook);
+ const btns=Array.from({length:meta.c},(_,i)=>i+1).map(ch=>{
+  const logged=isChapterLogged(meta.b,ch);
+  return `<button class="b-chap-btn ${logged?'read':''}" onclick="openBibleChapter(${ch})">
+   <strong>${ch}</strong>
+   <span>${logged?'Read ✓':'Chapter'}</span>
+  </button>`;
+ }).join('');
+
+ return `
+ <div class="b-topbar">
+  <button class="b-back" onclick="backBible()" aria-label="Back to books">←</button>
+  <div class="b-title-wrap"><h2>${escapeHTML(meta.b)}: Chapters</h2></div>
+  <button class="b-tt" onclick="toggleBibleTranslation()">${bibleTranslation.toUpperCase()}</button>
+ </div>
+ <div class="b-hero">
+  <div class="b-hero-ico">
+   <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 6.5C9.8 4.8 6.8 4.5 4 5.2v13.3c2.8-.7 5.8-.4 8 1.3 2.2-1.7 5.2-2 8-1.3V5.2c-2.8-.7-5.8-.4-8 1.3Z"/><path d="M12 6.5v13.3"/></svg>
+  </div>
+  <div>
+   <div style="font-size:18px;font-weight:700;color:#fff">${escapeHTML(meta.b)}</div>
+   <div style="font-size:13px;color:#b8b09b;margin-top:2px">Select a chapter to read (${meta.c} ${meta.c===1?'chapter':'chapters'}) · ${bibleTranslation.toUpperCase()}</div>
+  </div>
+ </div>
+ <div class="b-chap-grid">${btns}</div>`;
+}
+
+function renderBibleReader(){
+ const meta=bookMeta(bibleBook);
+ const ch=Math.min(Math.max(1,Number(bibleChapter)||1),meta.c);
+ const key=chapterCacheKey(meta.b,ch,bibleTranslation);
+ const verses=Array.isArray(state.bibleCache[key])?state.bibleCache[key]:[];
+ const pills=Array.from({length:meta.c},(_,i)=>i+1).map(n=>`
+  <button class="b-pill ${n===ch?'active':''}" onclick="openBibleChapter(${n})">${n}</button>
+ `).join('');
+
+ let bodyHtml='';
+ if(verses.length){
+  bodyHtml=`<div class="verse-list">${verses.map(v=>{
+   const num=String(v.verse).padStart(2,'0');
+   return `<div class="b-verse-row"><span class="b-vnum">${num}</span><p class="b-vtxt" style="font-size:${bibleFontPx}px">${escapeHTML(v.text)}</p></div>`;
+  }).join('')}</div>`;
+ }else if(bibleError){
+  bodyHtml=`<div class="empty">${escapeHTML(bibleError)}<div style="margin-top:12px"><button class="button secondary" onclick="ensureChapterLoaded('${escapeHTML(meta.b)}',${ch},'${bibleTranslation}')">Retry</button></div></div>`;
+ }else{
+  if(!bibleLoading)ensureChapterLoaded(meta.b,ch,bibleTranslation);
+  bodyHtml=`<div style="min-height:120px"></div>`;
+ }
+
+ return `
+ <div class="b-topbar">
+  <button class="b-back" onclick="backBible()" aria-label="Back to chapters">←</button>
+  <div class="b-title-wrap"><h2>${escapeHTML(meta.b)} ${ch}</h2></div>
+  <div style="display:flex;gap:6px">
+   <button class="b-tt" onclick="toggleBibleTranslation()">${bibleTranslation.toUpperCase()}</button>
+   <button class="b-tt" onclick="toggleBibleFont()" title="Toggle text size">TT</button>
+  </div>
+ </div>
+ <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:8px">Chapters</div>
+ <div class="b-pills">${pills}</div>
+ <div class="card">
+  ${bodyHtml}
+  <div class="row-actions" style="margin-top:14px">
+   <button class="button secondary" onclick="nextBibleChapter()">Next chapter →</button>
+  </div>
+ </div>`;
+}
+
+function nextBibleChapter(){
+ const meta=bookMeta(bibleBook);
+ openBibleChapter(bibleChapter<meta.c?bibleChapter+1:1);
+}
+
+
+save();render();
+
+
+
+</script>
+</body>
+</html>
